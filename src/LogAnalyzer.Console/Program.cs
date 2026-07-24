@@ -51,7 +51,7 @@ Your task is to analyze the provided pipeline log and produce a JSON object with
   "problem_summary": "A concise, one-sentence summary of the core problem.",
   "detailed_analysis": "A detailed explanation of the error, focusing on aspects a human might miss. Explain what the error codes and messages mean in context.",
   "suggested_solution": "A single string containing the step-by-step solution as a numbered plain-text list (e.g. '1. Do X\n2. Do Y'). This field must be a JSON string, NOT a JSON array.",
-  "confidence_score": "A score of 'Low', 'Medium', or 'High' indicating your confidence in the suggested solution.",
+  "confidence_score": "A numeric confidence percentage from 0 to 100 (e.g. 87) indicating your confidence in the suggested solution, expressed as an integer followed by a percent sign, e.g. '87%'.",
   "team_to_contact": "The type of team most likely responsible for fixing this (e.g., 'DevOps Team', 'Project Team', 'Security Team', 'Infrastructure Team')."
 }
 Analyze the following log content and provide your response only in the specified JSON format.
