@@ -1,7 +1,7 @@
-﻿﻿using Azure;
-using Azure.AI.OpenAI;
-using Microsoft.Extensions.Configuration;
-using Azure.AI.OpenAI.Chat; // Add this line
+﻿﻿using Microsoft.Extensions.Configuration;
+using OpenAI;
+using OpenAI.Chat;
+using System.ClientModel;
 using System.Text.Json;
 
 var config = new ConfigurationBuilder()
@@ -34,42 +34,50 @@ if (!File.Exists(logFilePath))
 
 string logContent = await File.ReadAllTextAsync(logFilePath);
 
-var client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(apiKey));
+// v1 endpoint: bypasses AzureOpenAIClient's known bug with max_tokens vs max_completion_tokens
+// for reasoning-family models (gpt-5.x, o1, o3, o4-mini, etc.)
+string v1Endpoint = endpoint.TrimEnd('/') + "/openai/v1";
 
-string systemPrompt = """
+ChatClient chatClient = new(
+    model: deploymentName,
+    credential: new ApiKeyCredential(apiKey),
+    options: new OpenAIClientOptions { Endpoint = new Uri(v1Endpoint) }
+);
+
+string systemPrompt ="""
 You are an expert AI assistant specializing in diagnosing Azure DevOps pipeline failures.
 Your task is to analyze the provided pipeline log and produce a JSON object with the following structure:
 {
   "problem_summary": "A concise, one-sentence summary of the core problem.",
   "detailed_analysis": "A detailed explanation of the error, focusing on aspects a human might miss. Explain what the error codes and messages mean in context.",
-  "suggested_solution": "Provide a step-by-step solution to fix the issue.",
+  "suggested_solution": "A single string containing the step-by-step solution as a numbered plain-text list (e.g. '1. Do X\n2. Do Y'). This field must be a JSON string, NOT a JSON array.",
   "confidence_score": "A score of 'Low', 'Medium', or 'High' indicating your confidence in the suggested solution.",
   "team_to_contact": "The type of team most likely responsible for fixing this (e.g., 'DevOps Team', 'Project Team', 'Security Team', 'Infrastructure Team')."
 }
 Analyze the following log content and provide your response only in the specified JSON format.
 """;
 
-var chatCompletionsOptions = new ChatCompletionsOptions()
+List<ChatMessage> messages =
+[
+    new SystemChatMessage(systemPrompt),
+    new UserChatMessage(logContent),
+];
+
+ChatCompletionOptions options = new()
 {
-    DeploymentName = deploymentName,
-    Messages =
-    {
-        new ChatRequestSystemMessage(systemPrompt),
-        new ChatRequestUserMessage(logContent),
-    },
-    MaxCompletionTokens = 1024,
+    MaxOutputTokenCount = 1024,
     Temperature = 0.1f, // Lower temperature for more deterministic, factual output
-    // ResponseFormat = ChatCompletionsResponseFormat.JsonObject, // Removing this as it may be unsupported by the model
+    // ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat(), // Removing this as it may be unsupported by the model
 };
 
 Console.WriteLine("🤖 Analyzing pipeline log with Azure AI...");
 
-Response<ChatCompletions> response;
+ClientResult<ChatCompletion> response;
 try
 {
-    response = await client.GetChatCompletionsAsync(chatCompletionsOptions);
+    response = await chatClient.CompleteChatAsync(messages, options);
 }
-catch (RequestFailedException ex)
+catch (ClientResultException ex)
 {
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine($"\nError: The request to Azure AI failed.");
@@ -79,33 +87,31 @@ catch (RequestFailedException ex)
     return;
 }
 
-ChatResponseMessage responseMessage = response.Value.Choices[0].Message;
+string responseText = response.Value.Content[0].Text;
 
 Console.WriteLine("✅ Analysis complete!");
 Console.WriteLine("----------------------------------------\n");
 
 try
 {
-    // The AI's response is a string of JSON, so we parse it.
-    using var jsonDoc = JsonDocument.Parse(responseMessage.Content);
-    var root = jsonDoc.RootElement;
+    var analysis = JsonSerializer.Deserialize<AnalysisResult>(responseText);
 
     Console.ForegroundColor = ConsoleColor.Yellow;
-    Console.WriteLine($"Problem: {root.GetProperty("problem_summary").GetString()}");
+    Console.WriteLine($"Problem: {analysis?.ProblemSummary}");
     Console.ResetColor();
 
     Console.WriteLine("\n🔍 Detailed Analysis:");
-    Console.WriteLine(root.GetProperty("detailed_analysis").GetString());
+    Console.WriteLine(analysis?.DetailedAnalysis);
 
     Console.WriteLine("\n🛠️ Suggested Solution:");
-    Console.WriteLine(root.GetProperty("suggested_solution").GetString());
+    Console.WriteLine(analysis?.SuggestedSolution);
 
     Console.WriteLine("\n🎯 Confidence Score:");
-    Console.WriteLine(root.GetProperty("confidence_score").GetString());
+    Console.WriteLine(analysis?.ConfidenceScore);
 
     Console.ForegroundColor = ConsoleColor.Cyan;
     Console.WriteLine("\n🤝 Team to Contact:");
-    Console.WriteLine(root.GetProperty("team_to_contact").GetString());
+    Console.WriteLine(analysis?.TeamToContact);
     Console.ResetColor();
 }
 catch (JsonException ex)
@@ -113,5 +119,5 @@ catch (JsonException ex)
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine($"Error parsing AI response: {ex.Message}. Raw response below:");
     Console.ResetColor();
-    Console.WriteLine(responseMessage.Content);
+    Console.WriteLine(responseText);
 }
