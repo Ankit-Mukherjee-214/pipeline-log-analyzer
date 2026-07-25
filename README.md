@@ -1,1 +1,1 @@
-pipeline-log-analyser
+pipeline-log-analyse

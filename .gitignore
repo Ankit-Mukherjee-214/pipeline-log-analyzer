@@ -1,2 +1,5 @@
 Reading_Project.md
 azurecli
+[Bb]in/
+[Oo]bj/
+*appsettings.json*
