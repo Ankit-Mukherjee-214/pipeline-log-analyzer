@@ -1,4 +1,5 @@
 Reading_Project.md
 azurecli
-src/LogAnalyzer.Console/appsettings.json
-src/LogAnalyzer.Console/bin/Debug/net8.0/appsettings.json
+[Bb]in/
+[Oo]bj/
+*appsettings.json*
