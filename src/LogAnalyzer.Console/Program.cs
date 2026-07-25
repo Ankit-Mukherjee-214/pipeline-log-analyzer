@@ -23,7 +23,12 @@ if (string.IsNullOrEmpty(apiKey) || apiKey.Contains("YOUR_"))
     return;
 }
 
-string logFilePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "azurecli", "nuget-failure.log");
+// string logFilePath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "azurecli", "nuget-failure.log");
+
+string logFilePath = args.Length > 0 
+    ? args[0] 
+    : Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "azurecli", "nuget-failure.log");
+
 if (!File.Exists(logFilePath))
 {
     Console.ForegroundColor = ConsoleColor.Red;

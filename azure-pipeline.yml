@@ -1,0 +1,30 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables: 
+  - group: AI-Log-Analyzer-Secrets
+
+steps:
+  - task: DotNetCoreCLI@2
+    displayName: 'Restore & Build'
+    inputs:
+      command: 'build'
+      projects: '**/*.csproj'
+
+  - script: |
+      dotnet test --logger "trx;LogFileName=test-results.trx" 2>&1 | tee $(Build.ArtifactStagingDirectory)/pipeline-error.log
+    displayName: 'Run Tests'
+    continueOnError: true   # allows pipeline to proceed to analyzer step even on failure
+    name: TestStep
+
+  - script: |
+      dotnet run --project src/LogAnalyzer.Console -- "$(Build.ArtifactStagingDirectory)/pipeline-error.log"
+    displayName: '🤖 AI Log Analysis'
+    condition: failed()      # ← only runs if a PREVIOUS step failed
+    env:
+      AzureAI__ApiKey: $(AzureAI-ApiKey)   # from a Variable Group / Key Vault, never hardcoded
+      AzureAI__Endpoint: $(AzureAI-Endpoint)
+      AzureAI__DeploymentName: $(AzureAI-DeploymentName)
