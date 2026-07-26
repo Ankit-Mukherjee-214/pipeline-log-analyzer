@@ -17,6 +17,10 @@ steps:
   - script: |
       mkdir -p $(Build.ArtifactStagingDirectory)
       dotnet test --logger "trx;LogFileName=test-results.trx" 2>&1 | tee $(Build.ArtifactStagingDirectory)/pipeline-error.log
+      TEST_EXIT_CODE=${PIPESTATUS[0]}
+      if [ $TEST_EXIT_CODE -ne 0 ]; then
+        echo "##vso[task.setvariable variable=TestsFailed]true"
+      fi
     displayName: 'Run Tests'
     continueOnError: true
     name: TestStep
@@ -24,7 +28,7 @@ steps:
   - script: |
       dotnet run --project src/LogAnalyzer.Console -- "$(Build.ArtifactStagingDirectory)/pipeline-error.log"
     displayName: '🤖 AI Log Analysis'
-    condition: eq(variables['TestStep.result'], 'Failed')
+    condition: eq(variables['TestStep.outcome'], 'Failed', 'SucceededWithIssues')
     env:
       AzureAI__ApiKey: $(AzureAI-ApiKey)   
       AzureAI__Endpoint: $(AzureAI-Endpoint)
