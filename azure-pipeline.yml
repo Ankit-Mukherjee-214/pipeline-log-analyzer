@@ -15,16 +15,24 @@ steps:
       projects: '**/*.csproj'
 
   - script: |
+      mkdir -p $(Build.ArtifactStagingDirectory)
       dotnet test --logger "trx;LogFileName=test-results.trx" 2>&1 | tee $(Build.ArtifactStagingDirectory)/pipeline-error.log
     displayName: 'Run Tests'
-    continueOnError: true   # allows pipeline to proceed to analyzer step even on failure
+    continueOnError: true
     name: TestStep
 
   - script: |
       dotnet run --project src/LogAnalyzer.Console -- "$(Build.ArtifactStagingDirectory)/pipeline-error.log"
     displayName: '🤖 AI Log Analysis'
-    # condition: failed()      # ← only runs if a PREVIOUS step failed
+    condition: eq(variables['TestStep.result'], 'Failed')
     env:
-      AzureAI__ApiKey: $(AzureAI-ApiKey)   # from a Variable Group / Key Vault, never hardcoded
+      AzureAI__ApiKey: $(AzureAI-ApiKey)   
       AzureAI__Endpoint: $(AzureAI-Endpoint)
       AzureAI__DeploymentName: $(AzureAI-DeploymentName)
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish Test & Analysis Artifacts'
+    condition: always()
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'pipeline-diagnostics'
