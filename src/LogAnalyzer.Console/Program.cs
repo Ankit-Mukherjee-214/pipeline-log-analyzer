@@ -40,6 +40,21 @@ if (!File.Exists(logFilePath))
 
 string logContent = await File.ReadAllTextAsync(logFilePath);
 
+string routingFeedPath = Path.Combine(AppContext.BaseDirectory, "config", "team-routing.json");
+string routingFeedJson = "{}"; // fallback if file is missing
+
+if (File.Exists(routingFeedPath))
+{
+    routingFeedJson = await File.ReadAllTextAsync(routingFeedPath);
+    Console.WriteLine($"📋 Loaded custom team-routing feed from: {routingFeedPath}");
+}
+else
+{
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine($"⚠️  No custom routing feed found at '{routingFeedPath}'. Falling back to generic team categories.");
+    Console.ResetColor();
+}
+
 // v1 endpoint: bypasses AzureOpenAIClient's known bug with max_tokens vs max_completion_tokens
 // for reasoning-family models (gpt-5.x, o1, o3, o4-mini, etc.)
 string v1Endpoint = endpoint.TrimEnd('/') + "/openai/v1";

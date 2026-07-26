@@ -1,0 +1,36 @@
+{
+  "organization": "SuperPower Organization",
+  "last_updated": "2026-07-26",
+  "teams": [
+    {
+      "team_name": "DevOps Team",
+      "scope": "CI/CD pipeline failures, build agent issues, YAML syntax errors, artifact publishing, pipeline variable/secret misconfiguration",
+      "keywords": ["pipeline", "yaml", "azure-pipelines", "build agent", "artifact", "variable group", "task failed"],
+      "contact": "devops-team@contoso-poc.com"
+    },
+    {
+      "team_name": "Platform Team",
+      "scope": "Dependency resolution, NuGet/package restore failures, SDK/runtime version mismatches, project reference errors",
+      "keywords": ["nuget", "package restore", "sdk version", "csproj", "dependency", "restore failed"],
+      "contact": "platform-team@contoso-poc.com"
+    },
+    {
+      "team_name": "Application Team",
+      "scope": "Unit test failures, business logic errors, assertion failures, application-level exceptions in source code",
+      "keywords": ["assert", "test failed", "xunit", "nunit", "mstest", "unhandled exception", "null reference"],
+      "contact": "app-team@contoso-poc.com"
+    },
+    {
+      "team_name": "Security Team",
+      "scope": "Credential/secret exposure, authentication failures, Key Vault access errors, unauthorized access errors",
+      "keywords": ["unauthorized", "401", "403", "key vault", "credential", "secret", "authentication failed"],
+      "contact": "security-team@contoso-poc.com"
+    },
+    {
+      "team_name": "Infrastructure Team",
+      "scope": "Network connectivity, DNS resolution, timeout errors, agent pool availability, VM/container provisioning",
+      "keywords": ["timeout", "connection refused", "dns", "network unreachable", "agent offline", "pool"],
+      "contact": "infra-team@contoso-poc.com"
+    }
+  ]
+}
