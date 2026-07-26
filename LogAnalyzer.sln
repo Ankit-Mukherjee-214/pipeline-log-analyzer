@@ -6,6 +6,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{EEB3AE5A-3A6
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LogAnalyzer.Console", "src\LogAnalyzer.Console\LogAnalyzer.Console.csproj", "{1A956DE2-8390-4CD7-AF93-1A33006E0E5F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LogAnalyzer.Tests", "src\LogAnalyzer.Tests\LogAnalyzer.Tests.csproj", "{66E31F90-5BA2-4FDD-B5F5-A6BAEA30E63D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -19,8 +21,13 @@ Global
 		{1A956DE2-8390-4CD7-AF93-1A33006E0E5F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1A956DE2-8390-4CD7-AF93-1A33006E0E5F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1A956DE2-8390-4CD7-AF93-1A33006E0E5F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{66E31F90-5BA2-4FDD-B5F5-A6BAEA30E63D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{66E31F90-5BA2-4FDD-B5F5-A6BAEA30E63D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{66E31F90-5BA2-4FDD-B5F5-A6BAEA30E63D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{66E31F90-5BA2-4FDD-B5F5-A6BAEA30E63D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{1A956DE2-8390-4CD7-AF93-1A33006E0E5F} = {EEB3AE5A-3A64-42A5-AF5C-89867B24E58C}
+		{66E31F90-5BA2-4FDD-B5F5-A6BAEA30E63D} = {EEB3AE5A-3A64-42A5-AF5C-89867B24E58C}
 	EndGlobalSection
 EndGlobal

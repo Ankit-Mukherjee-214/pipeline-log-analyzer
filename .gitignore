@@ -3,3 +3,5 @@ src/LogAnalyzer.Console/appsettings.json
 src/LogAnalyzer.Console/bin/Debug/net8.0/appsettings.json
 src/LogAnalyzer.Console/bin
 src/LogAnalyzer.Console/obj
+src/LogAnalyzer.Tests/bin
+src/LogAnalyzer.Tests/obj
