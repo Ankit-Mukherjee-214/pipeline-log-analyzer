@@ -28,7 +28,7 @@ steps:
   - script: |
       dotnet run --project src/LogAnalyzer.Console -- "$(Build.ArtifactStagingDirectory)/pipeline-error.log"
     displayName: '🤖 AI Log Analysis'
-    condition: eq(variables['TestStep.outcome'], 'Failed', 'SucceededWithIssues')
+    condition: in(variables['TestStep.outcome'], 'Failed', 'SucceededWithIssues')
     env:
       AzureAI__ApiKey: $(AzureAI-ApiKey)   
       AzureAI__Endpoint: $(AzureAI-Endpoint)
