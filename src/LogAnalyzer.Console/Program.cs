@@ -6,7 +6,8 @@ using System.Text.Json;
 
 var config = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
-    .AddJsonFile("appsettings.json")
+    .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+    .AddEnvironmentVariables()
     .Build();
 
 var aiConfig = config.GetSection("AzureAI");
